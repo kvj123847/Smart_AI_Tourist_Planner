@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Tourist Path Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo">Smart Tourist Path Planner</div>
+        <nav>
+            {% if session.get('user_id') %}
+            <a class="nav-link" href="{{ url_for('map_view') }}">Map</a>
+            <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    {% block scripts %}{% endblock %}
+    <script>
+    (function(){
+        // Page enter animation
+        try { document.documentElement.classList.add('page-enter'); setTimeout(function(){ document.documentElement.classList.remove('page-enter'); }, 260); } catch(_){}
+
+        // Avoid logging out during intentional same-tab navigation
+        var skipLogout = false;
+        var isNavigating = false;
+        function markNavigating(){ 
+            skipLogout = true; 
+            isNavigating = true;
+            setTimeout(function(){ 
+                skipLogout = false; 
+                isNavigating = false;
+            }, 5000); 
+        }
+        // Expose so app code can call before programmatic navigations
+        try { window.__markNavigating = markNavigating; } catch (_) {}
+        
+        // Capture clicks on links/buttons that navigate
+        window.addEventListener('click', function(e){
+            var a = e.target.closest && e.target.closest('a[href]');
+            if (a && a.getAttribute('href')) { markNavigating(); }
+            var btn = e.target.closest && e.target.closest('button[form]');
+            if (btn) { markNavigating(); }
+            // Also mark navigation for buttons that trigger route planning
+            var routeBtn = e.target.closest && e.target.closest('#proceed-btn');
+            if (routeBtn) { markNavigating(); }
+        }, true);
+        
+        // Form submits
+        window.addEventListener('submit', function(){ markNavigating(); }, true);
+        // History navigations
+        window.addEventListener('popstate', function(){ markNavigating(); }, true);
+
+        function logoutOnClose(){
+            if (skipLogout || isNavigating) return;
+            try {
+                var url = "{{ url_for('api_logout') }}";
+                var data = new Blob([""], { type: 'application/octet-stream' });
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon(url, data);
+                } else {
+                    fetch(url, { method: 'POST', keepalive: true, body: data, headers: { 'X-Logout': '1' } });
+                }
+            } catch (e) { /* noop */ }
+        }
+        
+        // Only logout on actual tab close, not on visibility change during navigation
+        var visibilityTimer;
+        document.addEventListener('visibilitychange', function(){
+            if (document.visibilityState === 'hidden') {
+                // Wait a bit to see if this is just navigation
+                visibilityTimer = setTimeout(function() {
+                    if (!isNavigating) {
+                        logoutOnClose();
+                    }
+                }, 1000);
+            } else {
+                // Tab became visible again, cancel logout
+                if (visibilityTimer) {
+                    clearTimeout(visibilityTimer);
+                    visibilityTimer = null;
+                }
+            }
+        });
+        
+        // Add a small page-exit animation before navigating
+        function smoothNavigate(href){
+            try {
+                document.documentElement.classList.add('page-exit');
+            } catch(_){}
+            markNavigating();
+            setTimeout(function(){ window.location.href = href; }, 150);
+        }
+        window.smoothNavigate = smoothNavigate;
+
+        // Only logout on actual page unload, not during navigation
+        window.addEventListener('beforeunload', function(e) {
+            if (!isNavigating) {
+                logoutOnClose();
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
+
+

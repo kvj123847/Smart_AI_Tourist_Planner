@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  /* Page transition styles */
+  .page-transition-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transition: opacity 0.8s ease;
+  }
+  
+  .page-transition-overlay.fade-out {
+    opacity: 0;
+    pointer-events: none;
+  }
+  
+  .transition-content {
+    text-align: center;
+    color: var(--text);
+  }
+  
+  .transition-spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid rgba(139, 92, 246, 0.2);
+    border-top: 4px solid var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+  }
+  
+  .transition-text {
+    font-size: 18px;
+    font-weight: 600;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  /* Map and sidebar animation */
+  .map-layout {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+  }
+  
+  .map-layout.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  #map {
+    opacity: 0;
+    transform: scale(0.95);
+    transition: all 0.8s ease 0.2s;
+  }
+  
+  #map.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  
+  .side-list {
+    opacity: 0;
+    transform: translateX(30px);
+    transition: all 0.6s ease 1.2s;
+  }
+  
+  .side-list.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  
+  /* Back button styles */
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: rgba(139, 92, 246, 0.1);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 8px;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .back-btn:hover {
+    background: rgba(139, 92, 246, 0.2);
+    border-color: var(--primary);
+    transform: translateY(-1px);
+  }
+  
+  .back-icon {
+    font-size: 16px;
+    font-weight: bold;
+    transition: transform 0.3s ease;
+  }
+  
+  .back-btn:hover .back-icon {
+    transform: translateX(-2px);
+  }
+  
+  /* Exit transition styles */
+  .page-exit {
+    animation: pageExitAnimation 0.5s ease forwards;
+  }
+  
+  @keyframes pageExitAnimation {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+</style>
+
+<!-- Page transition overlay -->
+<div class="page-transition-overlay" id="page-transition">
+  <div class="transition-content">
+    <div class="transition-spinner"></div>
+    <div class="transition-text">🗺️ Loading Your Route</div>
+  </div>
+</div>
+
+<section class="map-layout" id="map-layout">
+    <div id="map"></div>
+    <div class="side-list" id="side-list">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+            <h3 style="margin: 0;">Route Details</h3>
+            <button id="back-btn" class="back-btn">
+                <span class="back-icon">←</span>
+                Back to Map
+            </button>
+        </div>
+        <div id="segments" class="scroll-list"></div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/path.js') }}"></script>
+{% endblock %}
+
+

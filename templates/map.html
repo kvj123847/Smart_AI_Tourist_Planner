@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="map-layout">
+    <!-- Canada Map Loading overlay -->
+    <div id="canada-welcome" class="canada-welcome-overlay">
+        <div class="welcome-content">
+            <h1 class="welcome-title">Canada Map Loading</h1>
+            <p class="welcome-subtitle">Preparing your Canadian adventure</p>
+            <div class="welcome-loading">
+                <div class="loading-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Map container (initially hidden) -->
+    <div id="map-container" class="map-container map-hidden">
+        <div id="map"></div>
+    </div>
+    
+    <!-- Side panel (initially hidden) -->
+    <div id="side-panel" class="side-panel side-hidden">
+        <div class="side-list">
+            <h3 style="margin: 0 0 16px 0;">Attractions</h3>
+            <div id="places-list" class="scroll-list"></div>
+        </div>
+        <div class="visit-section">
+            <div class="start-point-box side-list" style="margin-bottom: 18px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                    <h3 style="margin: 0;">Trip Details</h3>
+                    
+                    <!-- Trip Type Toggle -->
+                    <div class="trip-toggle" id="trip-toggle">
+                        <div class="trip-toggle-slider"></div>
+                        <div class="trip-toggle-labels">
+                            <span class="trip-toggle-label">One Way</span>
+                            <span class="trip-toggle-label">Round Trip</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="start-name">Starting Point:</label>
+                    <input type="text" id="start-name" placeholder="e.g. Fairmont Hotel, Toronto">
+                </div>
+                
+                <div class="destination-container" id="destination-container">
+                    <div class="input-group">
+                        <label for="destination-name">Destination Point:</label>
+                        <input type="text" id="destination-name" placeholder="e.g. Airport, Vancouver">
+                    </div>
+                </div>
+            </div>
+            <h3>Selected Places</h3>
+            <div class="visit-container">
+                <div id="visit-list" class="visit-list"></div>
+                <button id="proceed-btn" class="btn primary" disabled>Plan My Route</button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}
+
+
